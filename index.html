@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facility Booking — Triple Holdings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ec1c24;
+            --primary-hover: #be161d;
+            --bg-body: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --text-main: #000000;
+            --text-muted: #666666;
+            --success: #28a745;
+            --success-bg: #f0fdf4;
+            --error: #ec1c24;
+            --error-bg: #fff5f5;
+            --border: #eeeeee;
+            --radius: 12px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / .05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        /* ── Login Overlay ─────────────────────────────── */
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #d9d9d9 0%, #b8b8b8 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 44px 36px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            animation: fadeUp .5s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .login-logo {
+            height: 70px;
+            width: auto;
+            margin-bottom: 18px;
+        }
+
+        .login-card h2 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .login-card .login-subtitle {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-bottom: 18px;
+        }
+
+        .login-card select,
+        .login-card input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            margin-bottom: 10px;
+            outline: none;
+            transition: all .2s;
+            background: white;
+            color: var(--text-main);
+        }
+
+        .login-card select:focus,
+        .login-card input[type="password"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(236, 28, 36, .1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: inherit;
+            box-shadow: 0 4px 12px rgba(236, 28, 36, .25);
+        }
+
+        .login-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .login-error {
+            color: var(--error);
+            font-size: 0.83rem;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        /* ── Header ────────────────────────────────────── */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .logo {
+            height: 75px;
+            width: auto;
+            margin-bottom: 18px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -.025em;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 8px 14px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all .2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .logout-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #fff5f5;
+        }
+
+        /* ── Factory Tabs ──────────────────────────────── */
+        .factory-tabs-wrapper {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .factory-tabs-label {
+            padding: 10px 18px 0;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .factory-tabs {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 14px 0;
+            gap: 6px;
+            scrollbar-width: none;
+        }
+
+        .factory-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .factory-tab {
+            flex-shrink: 0;
+            padding: 9px 20px;
+            border-radius: 8px 8px 0 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            transition: all .2s;
+            background: transparent;
+            color: var(--text-muted);
+            position: relative;
+            bottom: -1px;
+            font-family: inherit;
+        }
+
+        .factory-tab:hover {
+            color: var(--primary);
+            background: #fff5f5;
+        }
+
+        .factory-tab.active {
+            background: white;
+            color: var(--primary);
+            border-color: var(--border);
+            border-bottom-color: white;
+            z-index: 1;
+        }
+
+        .factory-tab-underline {
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px 2px 0 0;
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            display: none;
+        }
+
+        .factory-tab.active .factory-tab-underline {
+            display: block;
+        }
+
+        .factory-divider {
+            height: 1px;
+            background: var(--border);
+        }
+
+        .factory-info-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px 14px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .factory-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: .04em;
+        }
+
+        .sync-indicator {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 1.5s infinite;
+        }
+
+        .sync-dot.error {
+            background: var(--error);
+            animation: none;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: .5;
+                transform: scale(.85)
+            }
+        }
+
+        /* ── Controls ──────────────────────────────────── */
+        .controls {
+            background: var(--bg-card);
+            padding: 18px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .date-selector label {
+            font-weight: 500;
+            color: var(--text-main);
+            margin-right: 8px;
+        }
+
+        .date-selector input {
+            padding: 10px 14px;
+            font-size: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            transition: all .2s;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #f8fafc;
+        }
+
+        .date-selector input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(236, 28, 36, .1);
+            background: white;
+        }
+
+        /* ── URL Notice ────────────────────────────────── */
+        .url-notice {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            font-size: 0.86rem;
+            color: #92400e;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .url-notice strong {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* ── Rooms Grid ────────────────────────────────── */
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+
+        .room-column {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .room-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .room-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Room icon — color-coded text badge, no emojis */
+        .room-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: .01em;
+            margin-right: 12px;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .ri-br {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .ri-bl {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .ri-mm {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        .ri-mr {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .ri-m2 {
+            background: #a7f3d0;
+            color: #047857;
+        }
+
+        .ri-pm {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .ri-pf {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .ri-def {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* ── Time Slots ────────────────────────────────── */
+        .time-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .time-slot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            transition: all .2s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .time-slot:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .time-slot.available {
+            cursor: pointer;
+            border-left: 4px solid var(--success);
+        }
+
+        .time-slot.available:hover {
+            background: var(--success-bg);
+        }
+
+        .time-slot.booked {
+            background: var(--error-bg);
+            border-left: 4px solid var(--error);
+            cursor: default;
+        }
+
+        .time-slot.booked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .slot-time {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.88rem;
+        }
+
+        .slot-status-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .status-available {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .status-booked {
+            background: var(--error-bg);
+            color: var(--error);
+        }
+
+        .booked-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            max-width: 55%;
+        }
+
+        .booked-user {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .booked-time-range {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .booked-purpose {
+            font-size: 0.78rem;
+            font-style: italic;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .cancel-btn {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-decoration: underline;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            margin-top: 3px;
+            transition: color .2s;
+            font-family: inherit;
+        }
+
+        .cancel-btn:hover {
+            color: var(--error);
+        }
+
+        /* ── Legend ────────────────────────────────────── */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 22px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot.available {
+            background: var(--success);
+        }
+
+        .dot.booked {
+            background: var(--error);
+        }
+
+        /* ── Modal ─────────────────────────────────────── */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity .2s;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            padding: 28px;
+            box-shadow: var(--shadow-lg);
+            transform: scale(.96);
+            transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .modal-header p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .form-group span.req {
+            color: var(--error);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: var(--text-main);
+            transition: all .2s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(236, 28, 36, .1);
+        }
+
+        .form-group input[readonly] {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            border-color: transparent;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all .2s;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: var(--text-muted);
+        }
+
+        /* ── Toast ─────────────────────────────────────── */
+        .toast-container {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: calc(100vw - 32px);
+        }
+
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            box-shadow: var(--shadow-lg);
+            animation: toastIn .3s ease, toastOut .3s ease 2.7s forwards;
+        }
+
+        .toast.success {
+            background: #28a745;
+        }
+
+        .toast.error {
+            background: var(--error);
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1
+            }
+
+            to {
+                opacity: 0
+            }
+        }
+
+        /* ── Responsive ────────────────────────────────── */
+        @media (max-width:600px) {
+            body {
+                padding: 16px 10px;
+            }
+
+            .header h1 {
+                font-size: 1.7rem;
+            }
+
+            .rooms-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .logout-btn {
+                font-size: 0.75rem;
+                padding: 6px 10px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .login-card {
+                padding: 32px 20px;
+            }
+
+            .controls {
+                padding: 14px 12px;
+            }
+
+            .date-selector label {
+                display: block;
+                margin-bottom: 6px;
+                margin-right: 0;
+            }
+
+            .date-selector input {
+                width: 100%;
+            }
+        }
+
+        @media (max-width:380px) {
+            .logout-btn {
+                position: static;
+                display: block;
+                margin: 0 auto 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay">
+        <div class="login-card">
+            <img src="Triple Holdings_Logo.png" alt="Triple Holdings Logo" class="login-logo"
+                onerror="this.style.display='none'">
+            <h2>Facility Booking</h2>
+            <p class="login-subtitle">Select your factory and enter the admin password</p>
+            <select id="login-factory-select">
+                <option value="">— Select Factory —</option>
+                <option value="THHM">THHM</option>
+                <option value="THAB">THAB</option>
+                <option value="THKN">THKN</option>
+                <option value="TMMM">TMMM</option>
+                <option value="THGI">THGI</option>
+            </select>
+            <input type="password" id="login-password" placeholder="Password"
+                onkeydown="if(event.key==='Enter') doLogin()">
+            <button class="login-btn" onclick="doLogin()">Login</button>
+            <div class="login-error" id="login-error"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" style="display:none;">
+        <div style="max-width:1400px;margin:0 auto;">
+
+            <!-- Header -->
+            <div class="header">
+                <button class="logout-btn" onclick="logout()">&#8592; Change Factory</button>
+                <img src="Triple Holdings_Logo.png" alt="Triple Holdings Logo" class="logo"
+                    onerror="this.style.display='none'">
+                <h1>Resource Booking</h1>
+                <p>Select your factory, then pick a date and room to book</p>
+            </div>
+
+            <!-- Factory Tabs -->
+            <div class="factory-tabs-wrapper">
+                <div class="factory-tabs-label">Factory / Location</div>
+                <div class="factory-tabs" id="factory-tabs"></div>
+                <div class="factory-divider"></div>
+                <div class="factory-info-bar">
+                    <span class="factory-badge" id="factory-badge">—</span>
+                    <span id="factory-room-count"></span>
+                    <div class="sync-indicator">
+                        <div class="sync-dot" id="sync-dot"></div>
+                        <span id="sync-label">Live</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date Selector -->
+            <div class="controls">
+                <div class="date-selector">
+                    <label for="booking-date">Select Date:</label>
+                    <input type="date" id="booking-date">
+                </div>
+            </div>
+
+            <!-- URL Notice -->
+            <div class="url-notice" id="url-notice" style="display:none;">
+                <div><strong>Script URL not configured.</strong> Open <code>index.html</code> and paste your Apps Script
+                    URL into <code>SCRIPT_URL</code>.</div>
+            </div>
+
+            <!-- Rooms Grid -->
+            <div class="rooms-grid" id="rooms-grid"></div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="dot available"></div><span>Available</span>
+                </div>
+                <div class="legend-item">
+                    <div class="dot booked"></div><span>Booked</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="booking-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Book Room</h2>
+                <p>Please fill in the details below</p>
+            </div>
+            <form id="booking-form">
+                <div class="form-group">
+                    <label>Employee Name <span class="req">*</span></label>
+                    <input type="text" id="employee-name" required placeholder="Full name">
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Room</label><input type="text" id="room-name" readonly></div>
+                    <div class="form-group"><label>Date</label><input type="text" id="booking-date-display" readonly>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Time <span class="req">*</span></label>
+                        <select id="start-time" required>
+                            <option value="">Select</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>End Time <span class="req">*</span></label>
+                        <select id="end-time" required>
+                            <option value="">Select</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Purpose <span class="req">*</span></label>
+                    <textarea id="purpose" required placeholder="Briefly describe the meeting purpose..."
+                        rows="3"></textarea>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submit-btn">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  SCRIPT URL
+        // ================================================================
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwiQGe3-5EQ4JZkl-UaLYg5NQthPo3dpfeK6rL3_GZBHMjx3b4khDusyWy7Bm84D6mZUQ/exec';
+
+        // ================================================================
+        //  FACTORY CONFIGURATION
+        // ================================================================
+        const FACTORY_CONFIG = {
+            THHM: { name: 'Triple Holdings HM', password: 'THHMadmin@123', rooms: ['Buyer Lounge', 'Board Room', 'Mini Meeting Room', 'Meeting Room 2'] },
+            THAB: { name: 'Triple Holdings AB', password: 'THABadmin@123', rooms: ['Main Meeting Room', 'Production Meeting Room', 'Mini Meeting Room'] },
+            THKN: { name: 'Triple Holdings KN', password: 'THKNadmin@123', rooms: ['Board Room', 'Meeting Room', 'Production Floor Mini Meeting Room'] },
+            TMMM: { name: 'Triple Holdings MM', password: 'TMMMadmin@123', rooms: ['Board Room', 'Meeting Room'] },
+            THGI: { name: 'Triple Holdings GI', password: 'THGIadmin@123', rooms: ['Meeting Room'] }
+        };
+
+        // ================================================================
+        //  ROOM ICONS — color-coded text badges, no emojis
+        // ================================================================
+        const ROOM_META = {
+            'Board Room': { abbr: 'BR', cls: 'ri-br' },
+            'Buyer Lounge': { abbr: 'BL', cls: 'ri-bl' },
+            'Mini Meeting Room': { abbr: 'MM', cls: 'ri-mm' },
+            'Meeting Room': { abbr: 'MR', cls: 'ri-mr' },
+            'Meeting Room 2': { abbr: 'M2', cls: 'ri-m2' },
+            'Main Meeting Room': { abbr: 'MR', cls: 'ri-mr' },
+            'Production Meeting Room': { abbr: 'PM', cls: 'ri-pm' },
+            'Production Floor Mini Meeting Room': { abbr: 'PF', cls: 'ri-pf' }
+        };
+        function roomIconHtml(name) {
+            const m = ROOM_META[name] || { abbr: name.substring(0, 2).toUpperCase(), cls: 'ri-def' };
+            return `<div class="room-icon ${m.cls}">${m.abbr}</div>`;
+        }
+
+        // ================================================================
+        //  LOGIN
+        // ================================================================
+        const SESSION_KEY = 'th_booking_factory';
+        const savedFactory = sessionStorage.getItem(SESSION_KEY);
+        let activeFactory = savedFactory || Object.keys(FACTORY_CONFIG)[0];
+
+        if (savedFactory) {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+        }
+
+        function doLogin() {
+            const sel = document.getElementById('login-factory-select').value;
+            const pw = document.getElementById('login-password').value;
+            const err = document.getElementById('login-error');
+            if (!sel) { err.textContent = 'Please select a factory first.'; return; }
+            if (pw === FACTORY_CONFIG[sel].password) {
+                sessionStorage.setItem(SESSION_KEY, sel);
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                activeFactory = sel;
+                initApp();
+            } else {
+                err.textContent = 'Incorrect password. Please try again.';
+                document.getElementById('login-password').value = '';
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem(SESSION_KEY);
+            if (pollTimer) clearInterval(pollTimer);
+            bookings = {};
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('login-overlay').style.display = 'flex';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('login-factory-select').value = '';
+        }
+        window.logout = logout;
+
+        // ================================================================
+        //  TIME SLOTS  08:30 – 17:30
+        // ================================================================
+        function generateTimeSlots() {
+            const slots = []; let h = 8, m = 30;
+            while (h < 17 || (h === 17 && m <= 30)) {
+                slots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+                m += 30; if (m === 60) { m = 0; h++; }
+            }
+            return slots;
+        }
+        const timeSlots = generateTimeSlots();
+
+        // ================================================================
+        //  APP STATE
+        // ================================================================
+        let bookings = {}, selectedSlot = null, pollTimer = null;
+
+        // ================================================================
+        //  INIT
+        // ================================================================
+        function initApp() {
+            const dateInput = document.getElementById('booking-date');
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            const minDate = new Date(today);
+            minDate.setDate(minDate.getDate() - 3);
+            dateInput.value = todayStr;
+            dateInput.min = minDate.toISOString().split('T')[0];
+            // no max — future bookings allowed
+            dateInput.addEventListener('change', () => { renderSlots(); fetchBookings(); });
+            buildFactoryTabs();
+            buildRoomsGrid();
+            updateFactoryInfoBar();
+            renderSlots();
+            fetchBookings();
+            restartPolling();
+        }
+        if (savedFactory) window.addEventListener('DOMContentLoaded', initApp);
+
+        // ================================================================
+        //  FACTORY TAB
+        // ================================================================
+        function buildFactoryTabs() {
+            const c = document.getElementById('factory-tabs'); c.innerHTML = '';
+            const tab = document.createElement('button');
+            tab.className = 'factory-tab active';
+            tab.innerHTML = `${activeFactory}<span class="factory-tab-underline"></span>`;
+            c.appendChild(tab);
+        }
+
+        function updateFactoryInfoBar() {
+            const cfg = FACTORY_CONFIG[activeFactory];
+            document.getElementById('factory-badge').textContent = activeFactory;
+            document.getElementById('factory-room-count').textContent =
+                `${cfg.rooms.length} room${cfg.rooms.length !== 1 ? 's' : ''} \u2014 ${cfg.name}`;
+            const notice = document.getElementById('url-notice');
+            notice.style.display = (!SCRIPT_URL || SCRIPT_URL.startsWith('PASTE_')) ? 'flex' : 'none';
+        }
+
+        // ================================================================
+        //  ROOMS GRID
+        // ================================================================
+        function buildRoomsGrid() {
+            const grid = document.getElementById('rooms-grid'); grid.innerHTML = '';
+            FACTORY_CONFIG[activeFactory].rooms.forEach(roomName => {
+                const safeId = roomName.replace(/\s+/g, '-').toLowerCase();
+                const col = document.createElement('div'); col.className = 'room-column';
+                col.innerHTML = `
+            <div class="room-header">
+                ${roomIconHtml(roomName)}
+                <div class="room-title">${roomName}</div>
+            </div>
+            <div id="slots-${safeId}" class="time-slots"></div>`;
+                grid.appendChild(col);
+            });
+        }
+
+        // ================================================================
+        //  FETCH / SAVE / DELETE
+        // ================================================================
+        async function fetchBookings() {
+            if (!SCRIPT_URL || SCRIPT_URL.startsWith('PASTE_')) return;
+            try {
+                const date = document.getElementById('booking-date').value;
+                const res = await fetch(`${SCRIPT_URL}?factory=${activeFactory}&date=${date}`);
+                const data = await res.json();
+                if (data.status === 'success') { bookings = data.bookings || {}; renderSlots(); setSyncStatus(true); }
+                else { setSyncStatus(false); }
+            } catch { setSyncStatus(false); }
+        }
+
+        function setSyncStatus(ok) {
+            document.getElementById('sync-dot').classList.toggle('error', !ok);
+            document.getElementById('sync-label').textContent = ok ? 'Live' : 'Offline';
+        }
+
+        async function saveBooking(data) {
+            if (!SCRIPT_URL || SCRIPT_URL.startsWith('PASTE_')) return { status: 'error' };
+            try {
+                const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'text/plain' } });
+                return await res.json();
+            } catch { return { status: 'error' }; }
+        }
+
+        async function deleteBooking(key) {
+            if (!SCRIPT_URL || SCRIPT_URL.startsWith('PASTE_')) return false;
+            try {
+                const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'delete', key, factory: activeFactory }), headers: { 'Content-Type': 'text/plain' } });
+                return (await res.json()).status === 'success';
+            } catch { return false; }
+        }
+
+        function restartPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(fetchBookings, 2000);
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) clearInterval(pollTimer);
+            else { fetchBookings(); restartPolling(); }
+        });
+
+        // ================================================================
+        //  SLOT HELPERS
+        // ================================================================
+        function getBookingForSlot(date, room, time) {
+            for (let key in bookings) {
+                const b = bookings[key];
+                if (b.date === date && b.room === room && getSlotsBetween(b.startTime, b.endTime).includes(time))
+                    return { ...b, key };
+            }
+            return null;
+        }
+        function getSlotsBetween(s, e) {
+            const si = timeSlots.indexOf(s), ei = timeSlots.indexOf(e);
+            return timeSlots.slice(si, ei === -1 && e === '18:00' ? undefined : ei);
+        }
+
+        // ================================================================
+        //  RENDER SLOTS
+        // ================================================================
+        function renderSlots() {
+            const date = document.getElementById('booking-date').value;
+            FACTORY_CONFIG[activeFactory].rooms.forEach(roomName => {
+                const safeId = roomName.replace(/\s+/g, '-').toLowerCase();
+                const c = document.getElementById(`slots-${safeId}`); if (!c) return;
+                c.innerHTML = '';
+                timeSlots.forEach(time => {
+                    const booking = getBookingForSlot(date, roomName, time);
+                    c.appendChild(createSlot(time, roomName, booking, date));
+                });
+            });
+        }
+
+        function createSlot(time, room, booking, date) {
+            const slot = document.createElement('div');
+            slot.className = `time-slot ${booking ? 'booked' : 'available'}`;
+            const timeEl = document.createElement('div'); timeEl.className = 'slot-time'; timeEl.textContent = fmt(time);
+            slot.appendChild(timeEl);
+            if (booking) {
+                const det = document.createElement('div'); det.className = 'booked-details';
+                const u = document.createElement('div'); u.className = 'booked-user'; u.textContent = booking.employeeName;
+                const r = document.createElement('div'); r.className = 'booked-time-range'; r.textContent = `${fmt(booking.startTime)} – ${fmt(booking.endTime)}`;
+                const p = document.createElement('div'); p.className = 'booked-purpose'; p.textContent = booking.purpose;
+                const cb = document.createElement('button'); cb.className = 'cancel-btn'; cb.textContent = 'Cancel';
+                cb.onclick = e => { e.stopPropagation(); cancelBooking(booking.key); };
+                det.append(u, r, p, cb); slot.appendChild(det);
+            } else {
+                const badge = document.createElement('div');
+                badge.className = 'slot-status-badge status-available';
+                badge.textContent = 'Available';
+                slot.appendChild(badge);
+                slot.onclick = () => openModal(time, room, date);
+            }
+            return slot;
+        }
+
+        function fmt(t24) {
+            const [h, m] = t24.split(':'); const hr = parseInt(h);
+            return `${hr % 12 || 12}:${m} ${hr >= 12 ? 'PM' : 'AM'}`;
+        }
+
+        // ================================================================
+        //  MODAL
+        // ================================================================
+        function populateDropdowns(clickedTime) {
+            const ss = document.getElementById('start-time'), es = document.getElementById('end-time');
+            ss.innerHTML = '<option value="">Select</option>';
+            es.innerHTML = '<option value="">Select</option>';
+            timeSlots.forEach(ti => { const o = new Option(fmt(ti), ti); if (ti === clickedTime) o.selected = true; ss.add(o); });
+            ss.onchange = () => {
+                const st = ss.value, date = document.getElementById('booking-date').value, room = document.getElementById('room-name').value;
+                es.innerHTML = '<option value="">Select</option>';
+                if (!st) return;
+                const si = timeSlots.indexOf(st);
+                const conflict = (a, b) => timeSlots.slice(a, b).some(s => getBookingForSlot(date, room, s));
+                for (let i = si + 1; i < timeSlots.length; i++) { if (conflict(si, i)) break; es.add(new Option(fmt(timeSlots[i]), timeSlots[i])); }
+                if (!conflict(si, timeSlots.length)) es.add(new Option(fmt('18:00'), '18:00'));
+            };
+            ss.onchange();
+        }
+
+        function openModal(time, room, date) {
+            selectedSlot = { time, room, date };
+            document.getElementById('employee-name').value = '';
+            document.getElementById('room-name').value = room;
+            document.getElementById('booking-date-display').value = date;
+            document.getElementById('purpose').value = '';
+            populateDropdowns(time);
+            document.getElementById('booking-modal').classList.add('active');
+        }
+        function closeModal() { document.getElementById('booking-modal').classList.remove('active'); selectedSlot = null; }
+        window.closeModal = closeModal;
+
+        // ================================================================
+        //  NOTIFICATIONS
+        // ================================================================
+        function showNotification(msg, type) {
+            const tc = document.getElementById('toast-container');
+            const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.textContent = msg;
+            tc.appendChild(toast); setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ================================================================
+        //  CANCEL BOOKING
+        // ================================================================
+        function cancelBooking(key) {
+            const pw = prompt(`Admin Access — ${activeFactory}\n\nEnter the admin password to cancel this booking:`);
+            if (pw === FACTORY_CONFIG[activeFactory].password) {
+                if (confirm('Are you sure you want to cancel this booking?')) {
+                    delete bookings[key]; renderSlots();
+                    deleteBooking(key).then(ok => {
+                        showNotification(ok ? 'Booking cancelled.' : 'Failed to cancel. Refreshing...', ok ? 'success' : 'error');
+                        fetchBookings();
+                    });
+                }
+            } else if (pw !== null) { alert('Incorrect password! Action denied.'); }
+        }
+
+        // ================================================================
+        //  FORM SUBMIT
+        // ================================================================
+        document.getElementById('booking-form').onsubmit = async function (e) {
+            e.preventDefault();
+            const empName = document.getElementById('employee-name').value;
+            const purpose = document.getElementById('purpose').value;
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+            const room = document.getElementById('room-name').value;
+            const date = document.getElementById('booking-date').value;
+            if (!startTime || !endTime) { alert('Please select both start and end times.'); return; }
+            const key = `${date}_${room.replace(/\s+/g, '')}_${startTime.replace(':', '')}_${Date.now()}`;
+            const data = { key, employeeName: empName, room, date, startTime, endTime, purpose, factory: activeFactory };
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true; btn.textContent = 'Saving...';
+            bookings[key] = { employeeName: empName, room, date, startTime, endTime, purpose };
+            closeModal(); renderSlots();
+            const result = await saveBooking(data);
+            if (result.status === 'success') {
+                showNotification('Booking confirmed!', 'success'); fetchBookings();
+            } else if (result.status === 'conflict') {
+                delete bookings[key]; renderSlots(); fetchBookings();
+                showNotification(result.message || 'That slot was just taken by someone else.', 'error');
+            } else {
+                delete bookings[key]; renderSlots();
+                showNotification('Failed to save booking. Please try again.', 'error');
+            }
+            btn.disabled = false; btn.textContent = 'Confirm Booking';
+        };
+    </script>
+</body>
+
+</html>
